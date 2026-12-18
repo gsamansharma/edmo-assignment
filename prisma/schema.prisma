@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CampaignStatus {
+  BRIEF_CREATED
+  PLAN_APPROVED
+  DRAFTS_IN_REVIEW
+  LAUNCHED
+}
+
+enum ChannelType {
+  GOOGLE_SEARCH
+  LINKEDIN_ADS
+  META_ADS
+  RETARGETING
+  EMAIL_NURTURE
+  ORGANIC_SOCIAL
+}
+
+enum AssetType {
+  AD_COPY
+  LANDING_PAGE
+  REGISTRATION_FORM
+}
+
+enum AssetStatus {
+  DRAFT
+  APPROVED
+}
+
+enum UserRole {
+  MARKETING
+  ADMISSIONS_ADVISOR
+}
+
+model Campaign {
+  id               String         @id @default(cuid())
+  status           CampaignStatus @default(BRIEF_CREATED)
+  eventType        String
+  program          String
+  title            String
+  eventDateTime    DateTime
+  audience         String
+  registrationGoal Int
+  paidBudget       Int
+  launchedAt       DateTime?
+  createdBy        String
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  channels     ChannelOption[]
+  assets       CampaignAsset[]
+  launchRecord LaunchRecord?
+  auditLogs    AuditLog[]
+}
+
+model ChannelOption {
+  id                     String      @id @default(cuid())
+  campaignId             String
+  channelType            ChannelType
+  audience               String
+  reason                 String
+  cpr                    Int
+  budget                 Int
+  estimatedRegistrations Int
+  isSelected             Boolean     @default(true)
+  isApproved             Boolean     @default(false)
+
+  campaign Campaign        @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  assets   CampaignAsset[]
+
+  @@unique([campaignId, channelType])
+}
+
+model CampaignAsset {
+  id              String      @id @default(cuid())
+  campaignId      String
+  channelOptionId String?
+  assetType       AssetType
+  content         Json
+  status          AssetStatus @default(DRAFT)
+  version         Int         @default(1)
+  updatedAt       DateTime    @updatedAt
+
+  campaign      Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  channelOption ChannelOption? @relation(fields: [channelOptionId], references: [id], onDelete: Cascade)
+}
+
+model LaunchRecord {
+  id             String   @id @default(cuid())
+  campaignId     String   @unique
+  channelSummary Json
+  liveUrl        String
+  launchedBy     String
+  launchedAt     DateTime @default(now())
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  campaignId String?
+  actorEmail String
+  actorRole  UserRole
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, createdAt])
+}
