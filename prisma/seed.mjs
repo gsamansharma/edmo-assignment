@@ -97,18 +97,15 @@ async function main() {
     include: { channels: true },
   });
 
-  const googleChannel = campaign.channels.find(
-    (c) => c.channelType === "GOOGLE_SEARCH"
-  );
-  const linkedinChannel = campaign.channels.find(
-    (c) => c.channelType === "LINKEDIN_ADS"
+  const channelByType = new Map(
+    campaign.channels.map((c) => [c.channelType, c.id])
   );
 
   await prisma.campaignAsset.createMany({
     data: [
       {
         campaignId: campaign.id,
-        channelOptionId: googleChannel?.id ?? null,
+        channelOptionId: channelByType.get("GOOGLE_SEARCH") ?? null,
         assetType: "AD_COPY",
         status: "DRAFT",
         version: 1,
@@ -122,7 +119,7 @@ async function main() {
       },
       {
         campaignId: campaign.id,
-        channelOptionId: linkedinChannel?.id ?? null,
+        channelOptionId: channelByType.get("LINKEDIN_ADS") ?? null,
         assetType: "AD_COPY",
         status: "DRAFT",
         version: 1,
@@ -132,6 +129,63 @@ async function main() {
           introText:
             "Designed for working professionals. Join our Jan 14 Webinar to explore curriculum and admissions.",
           cta: "Save Your Seat",
+        },
+      },
+      {
+        campaignId: campaign.id,
+        channelOptionId: channelByType.get("META_ADS") ?? null,
+        assetType: "AD_COPY",
+        status: "DRAFT",
+        version: 1,
+        content: {
+          channelType: "META_ADS",
+          headline: "Discover Online MBA at Connected U",
+          primaryText:
+            "Join Connected University on Jan 14, 2027 for Online MBA Virtual Info Session. Explore with faculty.",
+          cta: "Learn More",
+        },
+      },
+      {
+        campaignId: campaign.id,
+        channelOptionId: channelByType.get("RETARGETING") ?? null,
+        assetType: "AD_COPY",
+        status: "DRAFT",
+        version: 1,
+        content: {
+          channelType: "RETARGETING",
+          headline: "Still considering Online MBA?",
+          primaryText:
+            "You checked out Online MBA at connected.example.edu. Join our Jan 14 Webinar to meet advisors.",
+          cta: "Complete RSVP",
+        },
+      },
+      {
+        campaignId: campaign.id,
+        channelOptionId: channelByType.get("EMAIL_NURTURE") ?? null,
+        assetType: "AD_COPY",
+        status: "DRAFT",
+        version: 1,
+        content: {
+          channelType: "EMAIL_NURTURE",
+          subject: "You're invited: Online MBA Webinar (Jan 14, 2027)",
+          previewText:
+            "Join Connected University on Jan 14, 2027 for live Online MBA Q&A.",
+          body: "Hi there,\n\nWe'd love to welcome you to Online MBA Virtual Info Session on Jan 14, 2027 at Connected University.\n\nSave your spot today at connected.example.edu.",
+          cta: "Register for the Session",
+        },
+      },
+      {
+        campaignId: campaign.id,
+        channelOptionId: channelByType.get("ORGANIC_SOCIAL") ?? null,
+        assetType: "AD_COPY",
+        status: "DRAFT",
+        version: 1,
+        content: {
+          channelType: "ORGANIC_SOCIAL",
+          postText:
+            'Considering Online MBA? Join Connected University on Jan 14, 2027 for "Online MBA Virtual Info Session" with faculty & live Q&A.',
+          hashtags: ["#ConnectedUniversity", "#HigherEd", "#Admissions"],
+          cta: "RSVP via Link in Bio",
         },
       },
       {

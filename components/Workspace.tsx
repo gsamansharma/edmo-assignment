@@ -39,40 +39,53 @@ export function Workspace({ initialUser }: WorkspaceProps) {
   const [auditOpen, setAuditOpen] = useState(false);
   const [globalError, setGlobalError] = useState<string | null>(null);
 
-  const loadCampaignDetail = useCallback(async (id: string) => {
-    const res = await fetch(`/api/campaigns/${id}`);
-    if (!res.ok) return;
-    const data = (await res.json()) as { campaign: CampaignDTO };
-    setActiveCampaign(data.campaign);
+  const loadCampaignDetail = useCallback(
+    async (id: string, autoNavigate = false) => {
+      const res = await fetch(`/api/campaigns/${id}`);
+      if (!res.ok) return;
+      const data = (await res.json()) as { campaign: CampaignDTO };
+      setActiveCampaign(data.campaign);
 
-    if (data.campaign.status === "BRIEF_CREATED") setStep(2);
-    else if (data.campaign.status === "PLAN_APPROVED") setStep(3);
-    else if (data.campaign.status === "DRAFTS_IN_REVIEW") setStep(3);
-    else if (data.campaign.status === "LAUNCHED") setStep(4);
-  }, []);
+      if (autoNavigate) {
+        if (data.campaign.status === "BRIEF_CREATED") setStep(2);
+        else if (
+          data.campaign.status === "PLAN_APPROVED" ||
+          data.campaign.status === "DRAFTS_IN_REVIEW"
+        ) {
+          setStep(3);
+        } else if (data.campaign.status === "LAUNCHED") {
+          setStep(4);
+        }
+      }
+    },
+    []
+  );
 
-  const loadCampaignList = useCallback(async () => {
-    setGlobalError(null);
-    const res = await fetch("/api/campaigns");
-    if (res.status === 403) {
-      setCampaigns([]);
-      setActiveCampaign(null);
-      return;
-    }
-    if (!res.ok) {
-      setGlobalError("Failed to load campaigns (check database connection).");
-      return;
-    }
-    const data = (await res.json()) as { campaigns: CampaignDTO[] };
-    setCampaigns(data.campaigns);
-    if (data.campaigns.length > 0 && !activeCampaign) {
-      await loadCampaignDetail(data.campaigns[0].id);
-    }
-  }, [activeCampaign, loadCampaignDetail]);
+  const loadCampaignList = useCallback(
+    async (selectFirst = false) => {
+      setGlobalError(null);
+      const res = await fetch("/api/campaigns");
+      if (res.status === 403) {
+        setCampaigns([]);
+        setActiveCampaign(null);
+        return;
+      }
+      if (!res.ok) {
+        setGlobalError("Failed to load campaigns (check database connection).");
+        return;
+      }
+      const data = (await res.json()) as { campaigns: CampaignDTO[] };
+      setCampaigns(data.campaigns);
+      if (selectFirst && data.campaigns.length > 0) {
+        await loadCampaignDetail(data.campaigns[0].id, true);
+      }
+    },
+    [loadCampaignDetail]
+  );
 
   useEffect(() => {
     if (user.role === "MARKETING") {
-      void loadCampaignList();
+      void loadCampaignList(true);
     }
   }, [user.role, loadCampaignList]);
 
@@ -88,7 +101,7 @@ export function Workspace({ initialUser }: WorkspaceProps) {
       const data = (await res.json()) as { user: SessionUserDTO };
       setUser(data.user);
       if (data.user.role === "MARKETING") {
-        await loadCampaignList();
+        await loadCampaignList(true);
       } else {
         setCampaigns([]);
         setActiveCampaign(null);
@@ -294,7 +307,7 @@ export function Workspace({ initialUser }: WorkspaceProps) {
         user={user}
         campaigns={campaigns}
         activeCampaignId={activeCampaign?.id ?? null}
-        onSelectCampaign={(id) => void loadCampaignDetail(id)}
+        onSelectCampaign={(id) => void loadCampaignDetail(id, true)}
         onNewCampaign={() => {
           setActiveCampaign(null);
           setStep(1);
