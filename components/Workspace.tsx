@@ -289,7 +289,7 @@ export function Workspace({ initialUser }: WorkspaceProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#f7f7fb]">
       <TopBar
         user={user}
         campaigns={campaigns}
@@ -326,7 +326,7 @@ export function Workspace({ initialUser }: WorkspaceProps) {
             <button
               type="button"
               onClick={() => void handleSwitchRole("MARKETING")}
-              className="mt-5 rounded-lg bg-[#0f2544] px-4 py-2 text-sm font-semibold text-white hover:bg-[#16345f]"
+              className="mt-5 rounded-lg bg-[#5b2b74] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7d1fa8]"
             >
               Switch to Maya Chen (Marketing Manager)
             </button>
@@ -346,7 +346,7 @@ export function Workspace({ initialUser }: WorkspaceProps) {
             />
 
             {/* 4-Step Guided Stepper */}
-            <nav className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-xs sm:grid-cols-4">
+            <nav className="grid grid-cols-2 gap-2 rounded-xl border border-[#ececf2] bg-white p-2 shadow-xs sm:grid-cols-4">
               {STEPS.map((s) => {
                 const disabled = s.step > 1 && !activeCampaign;
                 const active = step === s.step;
@@ -358,8 +358,8 @@ export function Workspace({ initialUser }: WorkspaceProps) {
                     onClick={() => setStep(s.step)}
                     className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
                       active
-                        ? "bg-[#0f2544] text-white shadow-xs"
-                        : "text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+                        ? "bg-gradient-to-r from-[#5b2b74] to-[#7d1fa8] text-white shadow-xs"
+                        : "text-[#63657e] hover:bg-[#f4e9fb]/60 hover:text-[#5b2b74] disabled:opacity-40"
                     }`}
                   >
                     {s.label}

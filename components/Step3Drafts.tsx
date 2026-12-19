@@ -655,7 +655,7 @@ export function Step3Drafts({
             type="button"
             disabled={loading || campaign.status === "BRIEF_CREATED"}
             onClick={onGenerateDrafts}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#0f2544] px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#16345f] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#5b2b74] to-[#7d1fa8] px-4 py-2 text-sm font-semibold text-white shadow-xs hover:from-[#4b2360] hover:to-[#6a1990] disabled:opacity-50"
           >
             <Sparkles className="h-4 w-4" />
             {campaign.assets.length > 0

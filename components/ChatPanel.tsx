@@ -70,16 +70,16 @@ export function ChatPanel({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+    <div className="rounded-xl border border-[#ececf2] bg-white p-4 shadow-xs">
       <div className="mb-3 flex items-center gap-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-50 text-indigo-700">
+        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#f4e9fb] text-[#7d1fa8]">
           <Bot className="h-4 w-4" />
         </div>
         <div>
-          <h3 className="text-xs font-bold text-slate-900">
+          <h3 className="text-xs font-bold text-[#1c1c2b]">
             Campaign Copilot (Confirm-Before-Execute)
           </h3>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[#63657e]">
             Parse plain-language briefs or workflow commands into confirmed actions.
           </p>
         </div>
@@ -94,7 +94,7 @@ export function ChatPanel({
               setInput(p);
               void handleParse(p);
             }}
-            className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-600 hover:bg-slate-100"
+            className="rounded-full border border-[#ececf2] bg-[#f7f7fb] px-2.5 py-1 text-[11px] text-[#63657e] hover:border-[#a435d6]/40 hover:bg-[#f4e9fb] hover:text-[#5b2b74]"
           >
             {p}
           </button>
@@ -113,12 +113,12 @@ export function ChatPanel({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder='e.g., "Plan a webinar for the Online MBA with $4,000"'
-          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#0f2544] focus:outline-none"
+          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#7d1fa8] focus:outline-none"
         />
         <button
           type="submit"
           disabled={busy || !input.trim()}
-          className="inline-flex items-center gap-1 rounded-lg bg-[#0f2544] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#16345f] disabled:opacity-50"
+          className="inline-flex items-center gap-1 rounded-lg bg-[#5b2b74] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#7d1fa8] disabled:opacity-50"
         >
           <Send className="h-3.5 w-3.5" />
           Parse
@@ -126,11 +126,11 @@ export function ChatPanel({
       </form>
 
       {pendingAction && (
-        <div className="mt-3 rounded-lg border border-indigo-200 bg-indigo-50/70 p-3">
-          <p className="text-xs font-bold text-indigo-950">
+        <div className="mt-3 rounded-lg border border-[#a435d6]/30 bg-[#f4e9fb]/70 p-3">
+          <p className="text-xs font-bold text-[#331842]">
             Confirm Action: {pendingAction.intent}
           </p>
-          <p className="mt-1 text-xs text-indigo-800">{pendingAction.summary}</p>
+          <p className="mt-1 text-xs text-[#5b2b74]">{pendingAction.summary}</p>
           {pendingAction.intent !== "CREATE_BRIEF" && !hasActiveCampaign && (
             <p className="mt-1 text-[11px] text-amber-700">
               Select or create a campaign first before running this action.
@@ -144,7 +144,7 @@ export function ChatPanel({
                 (pendingAction.intent !== "CREATE_BRIEF" && !hasActiveCampaign)
               }
               onClick={handleConfirm}
-              className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md bg-[#a435d6] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#7d1fa8] disabled:opacity-50"
             >
               <Check className="h-3.5 w-3.5" />
               Confirm

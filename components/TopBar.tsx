@@ -26,22 +26,22 @@ export function TopBar({
   switchingRole,
 }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-[#ececf2] bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0f2544] text-white shadow-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#5b2b74] to-[#a435d6] text-white shadow-sm">
             <GraduationCap className="h-5 w-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight text-slate-900">
+              <span className="text-sm font-bold tracking-tight text-[#1c1c2b]">
                 Connected University
               </span>
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600">
+              <span className="rounded-full bg-[#f4e9fb] px-2 py-0.5 font-mono text-[11px] font-medium text-[#5b2b74]">
                 connected.example.edu
               </span>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#63657e]">
               Admissions Campaign Workspace
             </p>
           </div>
@@ -103,8 +103,8 @@ export function TopBar({
               onClick={() => onSwitchRole("MARKETING")}
               className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                 user.role === "MARKETING"
-                  ? "bg-[#0f2544] text-white shadow-xs"
-                  : "text-slate-600 hover:bg-white"
+                  ? "bg-[#5b2b74] text-white shadow-xs"
+                  : "text-[#63657e] hover:bg-white"
               }`}
             >
               Maya Chen (Marketing)

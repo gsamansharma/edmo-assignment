@@ -17,8 +17,8 @@ export function AuditDrawer({ open, onClose, logs }: AuditDrawerProps) {
       <div className="flex h-full w-full max-w-md flex-col bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div className="flex items-center gap-2">
-            <History className="h-4 w-4 text-[#0f2544]" />
-            <h2 className="text-sm font-bold text-slate-900">
+            <History className="h-4 w-4 text-[#5b2b74]" />
+            <h2 className="text-sm font-bold text-[#1c1c2b]">
               Campaign Audit Trail
             </h2>
           </div>
@@ -42,7 +42,7 @@ export function AuditDrawer({ open, onClose, logs }: AuditDrawerProps) {
                   className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded bg-[#0f2544]/10 px-2 py-0.5 font-mono text-[11px] font-bold text-[#0f2544]">
+                    <span className="rounded bg-[#f4e9fb] px-2 py-0.5 font-mono text-[11px] font-bold text-[#5b2b74]">
                       {log.action}
                     </span>
                     <span className="text-[11px] text-slate-400">

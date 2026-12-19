@@ -70,9 +70,9 @@ export function Step1Brief({ onCreateCampaign, loading }: Step1BriefProps) {
         <button
           type="button"
           onClick={loadSampleBrief}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#a435d6]/30 bg-[#f4e9fb] px-3 py-2 text-xs font-semibold text-[#5b2b74] hover:bg-[#a435d6]/15"
         >
-          <Sparkles className="h-3.5 w-3.5" />
+          <Sparkles className="h-3.5 w-3.5 text-[#a435d6]" />
           Load Sample Brief
         </button>
       </div>
@@ -189,7 +189,7 @@ export function Step1Brief({ onCreateCampaign, loading }: Step1BriefProps) {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#0f2544] px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#16345f] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#5b2b74] to-[#7d1fa8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:from-[#4b2360] hover:to-[#6a1990] disabled:opacity-60"
           >
             {loading ? "Generating Channel Plan..." : "Create Brief & Recommend Channels"}
             <ArrowRight className="h-4 w-4" />
