@@ -202,7 +202,7 @@ export function Step2Plan({
           return (
             <div
               key={channel.id}
-              className={`rounded-xl border p-4 transition ${
+              className={`flex flex-col justify-between rounded-xl border p-4 transition ${
                 channel.isSelected
                   ? "border-[#5b2b74]/35 bg-white shadow-xs"
                   : "border-[#ececf2] bg-[#f7f7fb] opacity-75"
@@ -215,7 +215,7 @@ export function Step2Plan({
                     disabled={isLocked}
                     checked={channel.isSelected}
                     onChange={() => toggleChannel(channel.id)}
-                    className="mt-1 h-4 w-4 rounded border-slate-300 text-[#0f2544]"
+                    className="mt-1 h-4 w-4 rounded border-slate-300 accent-[#5b2b74]"
                   />
                   <div>
                     <div className="flex items-center gap-2">
