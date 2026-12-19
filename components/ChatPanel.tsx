@@ -1,0 +1,169 @@
+"use client";
+
+import { useState } from "react";
+import { Bot, Check, Send, X } from "lucide-react";
+import type { ParsedChatAction } from "@/app/api/chat/route";
+
+interface ChatPanelProps {
+  hasActiveCampaign: boolean;
+  onExecuteAction: (action: ParsedChatAction) => Promise<void>;
+}
+
+const EXAMPLE_PROMPTS = [
+  "Plan a webinar for the Online MBA with $4,000 and 120 registrations",
+  "Approve the plan",
+  "Generate drafts",
+  "Launch campaign",
+];
+
+export function ChatPanel({
+  hasActiveCampaign,
+  onExecuteAction,
+}: ChatPanelProps) {
+  const [input, setInput] = useState("");
+  const [pendingAction, setPendingAction] = useState<ParsedChatAction | null>(
+    null
+  );
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  async function handleParse(promptText: string) {
+    if (!promptText.trim()) return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: promptText }),
+      });
+      const data = (await res.json()) as {
+        action?: ParsedChatAction;
+        error?: string;
+      };
+      if (!res.ok || !data.action) {
+        setFeedback(data.error ?? "Could not parse command.");
+      } else {
+        setPendingAction(data.action);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleConfirm() {
+    if (!pendingAction) return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      await onExecuteAction(pendingAction);
+      setFeedback(`Executed: ${pendingAction.summary}`);
+      setPendingAction(null);
+      setInput("");
+    } catch (err) {
+      setFeedback(
+        err instanceof Error ? err.message : "Action could not be completed."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="mb-3 flex items-center gap-2">
+        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-50 text-indigo-700">
+          <Bot className="h-4 w-4" />
+        </div>
+        <div>
+          <h3 className="text-xs font-bold text-slate-900">
+            Campaign Copilot (Confirm-Before-Execute)
+          </h3>
+          <p className="text-[11px] text-slate-500">
+            Parse plain-language briefs or workflow commands into confirmed actions.
+          </p>
+        </div>
+      </div>
+
+      <div className="mb-3 flex flex-wrap gap-1.5">
+        {EXAMPLE_PROMPTS.map((p) => (
+          <button
+            key={p}
+            type="button"
+            onClick={() => {
+              setInput(p);
+              void handleParse(p);
+            }}
+            className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-600 hover:bg-slate-100"
+          >
+            {p}
+          </button>
+        ))}
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void handleParse(input);
+        }}
+        className="flex gap-2"
+      >
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder='e.g., "Plan a webinar for the Online MBA with $4,000"'
+          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#0f2544] focus:outline-none"
+        />
+        <button
+          type="submit"
+          disabled={busy || !input.trim()}
+          className="inline-flex items-center gap-1 rounded-lg bg-[#0f2544] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#16345f] disabled:opacity-50"
+        >
+          <Send className="h-3.5 w-3.5" />
+          Parse
+        </button>
+      </form>
+
+      {pendingAction && (
+        <div className="mt-3 rounded-lg border border-indigo-200 bg-indigo-50/70 p-3">
+          <p className="text-xs font-bold text-indigo-950">
+            Confirm Action: {pendingAction.intent}
+          </p>
+          <p className="mt-1 text-xs text-indigo-800">{pendingAction.summary}</p>
+          {pendingAction.intent !== "CREATE_BRIEF" && !hasActiveCampaign && (
+            <p className="mt-1 text-[11px] text-amber-700">
+              Select or create a campaign first before running this action.
+            </p>
+          )}
+          <div className="mt-2.5 flex items-center gap-2">
+            <button
+              type="button"
+              disabled={
+                busy ||
+                (pendingAction.intent !== "CREATE_BRIEF" && !hasActiveCampaign)
+              }
+              onClick={handleConfirm}
+              className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              <Check className="h-3.5 w-3.5" />
+              Confirm
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingAction(null)}
+              className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <X className="h-3.5 w-3.5" />
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {feedback && (
+        <p className="mt-2 text-xs font-medium text-slate-600">{feedback}</p>
+      )}
+    </div>
+  );
+}
