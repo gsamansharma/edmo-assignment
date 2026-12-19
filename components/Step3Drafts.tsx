@@ -636,17 +636,57 @@ export function Step3Drafts({
     ])
   );
   const isLaunched = campaign.status === "LAUNCHED";
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(
+    campaign.assets[0]?.id ?? null
+  );
+
+  useEffect(() => {
+    if (
+      campaign.assets.length > 0 &&
+      !campaign.assets.some((a) => a.id === selectedAssetId)
+    ) {
+      setSelectedAssetId(campaign.assets[0].id);
+    }
+  }, [campaign.assets, selectedAssetId]);
+
+  const activeAsset =
+    campaign.assets.find((a) => a.id === selectedAssetId) ??
+    campaign.assets[0] ??
+    null;
+
+  const approvedCount = campaign.assets.filter(
+    (a) => a.status === "APPROVED"
+  ).length;
+
+  function getAssetTabLabel(asset: CampaignAssetDTO): string {
+    if (asset.assetType === "AD_COPY") {
+      return (
+        (asset.channelOptionId
+          ? channelMap.get(asset.channelOptionId)
+          : undefined) ?? "Ad Copy"
+      );
+    }
+    return asset.assetType === "LANDING_PAGE"
+      ? "Landing Page"
+      : "Registration Form";
+  }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ececf2] bg-white p-5 shadow-xs">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">
-            Step 3: Drafts & Compliance Checks
-          </h2>
-          <p className="text-sm text-slate-500">
-            Review ad copy limits, US Dept. of Education / FTC guarantee rules,
-            and CAN-SPAM email consent before approving each asset.
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-lg font-bold text-[#1c1c2b]">
+              Step 3: Drafts & Compliance Checks
+            </h2>
+            {campaign.assets.length > 0 && (
+              <span className="rounded-full bg-[#f4e9fb] px-2.5 py-0.5 text-xs font-semibold text-[#5b2b74]">
+                {approvedCount}/{campaign.assets.length} Approved
+              </span>
+            )}
+          </div>
+          <p className="mt-0.5 text-sm text-[#63657e]">
+            Select an asset below to edit, check compliance, and approve.
           </p>
         </div>
 
@@ -666,20 +706,46 @@ export function Step3Drafts({
       </div>
 
       {campaign.assets.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-[#63657e]">
           {campaign.status === "BRIEF_CREATED"
             ? "Approve your Channel Plan in Step 2 first, then generate drafts here."
             : 'Click "Generate All Drafts" above to create ad copy, landing page, and registration form assets.'}
         </div>
       ) : (
-        <div className="grid gap-4">
-          {campaign.assets.map((asset) => (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-1.5 rounded-xl border border-[#ececf2] bg-white p-2 shadow-xs">
+            {campaign.assets.map((asset) => {
+              const isSelected = activeAsset?.id === asset.id;
+              const isApproved = asset.status === "APPROVED";
+              return (
+                <button
+                  key={asset.id}
+                  type="button"
+                  onClick={() => setSelectedAssetId(asset.id)}
+                  className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    isSelected
+                      ? "bg-[#5b2b74] text-white shadow-xs"
+                      : "bg-[#f7f7fb] text-[#63657e] hover:bg-[#f4e9fb] hover:text-[#5b2b74]"
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      isApproved ? "bg-emerald-400" : "bg-amber-400"
+                    }`}
+                  />
+                  {getAssetTabLabel(asset)}
+                </button>
+              );
+            })}
+          </div>
+
+          {activeAsset && (
             <AssetCard
-              key={asset.id}
-              asset={asset}
+              key={activeAsset.id}
+              asset={activeAsset}
               channelLabel={
-                asset.channelOptionId
-                  ? channelMap.get(asset.channelOptionId)
+                activeAsset.channelOptionId
+                  ? channelMap.get(activeAsset.channelOptionId)
                   : undefined
               }
               isLaunched={isLaunched}
@@ -687,7 +753,7 @@ export function Step3Drafts({
               onRegenerateAsset={onRegenerateAsset}
               onApproveAsset={onApproveAsset}
             />
-          ))}
+          )}
         </div>
       )}
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { GraduationCap, History, Plus, ShieldCheck, UserCheck } from "lucide-react";
+import { GraduationCap, History, Plus } from "lucide-react";
 import type { UserRole } from "@prisma/client";
 import type { CampaignDTO, SessionUserDTO } from "@/components/types";
 
@@ -27,27 +27,20 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#ececf2] bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#5b2b74] to-[#a435d6] text-white shadow-sm">
-            <GraduationCap className="h-5 w-5" />
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#5b2b74] to-[#a435d6] text-white shadow-xs">
+            <GraduationCap className="h-4 w-4" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight text-[#1c1c2b]">
-                Connected University
-              </span>
-              <span className="rounded-full bg-[#f4e9fb] px-2 py-0.5 font-mono text-[11px] font-medium text-[#5b2b74]">
-                connected.example.edu
-              </span>
-            </div>
-            <p className="text-xs text-[#63657e]">
-              Admissions Campaign Workspace
-            </p>
+          <div className="leading-tight">
+            <span className="text-sm font-bold tracking-tight text-[#1c1c2b]">
+              Connected University
+            </span>
+            <p className="text-[11px] text-[#63657e]">connected.example.edu</p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {user.role === "MARKETING" && (
             <>
               {campaigns.length > 0 && (
@@ -57,14 +50,14 @@ export function TopBar({
                   onChange={(e) => {
                     if (e.target.value) onSelectCampaign(e.target.value);
                   }}
-                  className="h-9 max-w-[230px] rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 shadow-xs focus:border-[#0f2544] focus:outline-none"
+                  className="hidden h-8 max-w-[190px] rounded-lg border border-[#ececf2] bg-[#f7f7fb] px-2.5 text-xs font-medium text-[#1c1c2b] focus:border-[#7d1fa8] focus:outline-none sm:block"
                 >
                   <option value="" disabled>
                     Select campaign...
                   </option>
                   {campaigns.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.title} ({c.status})
+                      {c.title}
                     </option>
                   ))}
                 </select>
@@ -73,66 +66,56 @@ export function TopBar({
               <button
                 type="button"
                 onClick={onNewCampaign}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                title="Create new brief"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#ececf2] bg-white px-2.5 text-xs font-semibold text-[#1c1c2b] hover:bg-[#f7f7fb]"
               >
                 <Plus className="h-3.5 w-3.5" />
-                New Brief
+                <span className="hidden sm:inline">New</span>
               </button>
 
               {activeCampaignId && (
                 <button
                   type="button"
                   onClick={onOpenAudit}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  title="View audit log"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#ececf2] bg-white px-2.5 text-xs font-semibold text-[#1c1c2b] hover:bg-[#f7f7fb]"
                 >
                   <History className="h-3.5 w-3.5" />
-                  Audit Log
+                  <span className="hidden sm:inline">Audit</span>
                 </button>
               )}
             </>
           )}
 
-          <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 p-1">
-            <span className="hidden items-center gap-1 px-2 text-[11px] font-medium text-slate-500 sm:inline-flex">
-              <UserCheck className="h-3.5 w-3.5" />
-              Persona:
-            </span>
+          <div
+            title={`Signed in as ${user.name} (${user.email})`}
+            className="flex items-center rounded-lg border border-[#ececf2] bg-[#f7f7fb] p-0.5"
+          >
             <button
               type="button"
               disabled={switchingRole}
               onClick={() => onSwitchRole("MARKETING")}
-              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
                 user.role === "MARKETING"
                   ? "bg-[#5b2b74] text-white shadow-xs"
-                  : "text-[#63657e] hover:bg-white"
+                  : "text-[#63657e] hover:text-[#1c1c2b]"
               }`}
             >
-              Maya Chen (Marketing)
+              Marketing
             </button>
             <button
               type="button"
               disabled={switchingRole}
               onClick={() => onSwitchRole("ADMISSIONS_ADVISOR")}
-              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
                 user.role === "ADMISSIONS_ADVISOR"
                   ? "bg-amber-600 text-white shadow-xs"
-                  : "text-slate-600 hover:bg-white"
+                  : "text-[#63657e] hover:text-[#1c1c2b]"
               }`}
             >
-              David Miller (Advisor)
+              Advisor
             </button>
           </div>
-        </div>
-      </div>
-      <div className="border-t border-slate-100 bg-slate-50/80 px-4 py-1 text-[11px] text-slate-500 sm:px-6">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            Signed in as <strong className="text-slate-700">{user.name}</strong> ({user.email}) — Role:{" "}
-            <code className="rounded bg-slate-200/70 px-1 font-mono text-slate-800">
-              {user.role}
-            </code>
-          </span>
         </div>
       </div>
     </header>

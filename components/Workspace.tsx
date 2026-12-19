@@ -304,7 +304,7 @@ export function Workspace({ initialUser }: WorkspaceProps) {
         switchingRole={switchingRole}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         {user.role === "ADMISSIONS_ADVISOR" ? (
           <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-amber-200 bg-white p-8 text-center shadow-sm">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700">
@@ -332,21 +332,15 @@ export function Workspace({ initialUser }: WorkspaceProps) {
             </button>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-4">
             {globalError && (
               <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                 {globalError}
               </div>
             )}
 
-            {/* Stretch Copilot Panel */}
-            <ChatPanel
-              hasActiveCampaign={Boolean(activeCampaign)}
-              onExecuteAction={handleChatAction}
-            />
-
             {/* 4-Step Guided Stepper */}
-            <nav className="grid grid-cols-2 gap-2 rounded-xl border border-[#ececf2] bg-white p-2 shadow-xs sm:grid-cols-4">
+            <nav className="grid grid-cols-2 gap-2 rounded-xl border border-[#ececf2] bg-white p-1.5 shadow-xs sm:grid-cols-4">
               {STEPS.map((s) => {
                 const disabled = s.step > 1 && !activeCampaign;
                 const active = step === s.step;
@@ -367,6 +361,12 @@ export function Workspace({ initialUser }: WorkspaceProps) {
                 );
               })}
             </nav>
+
+            {/* Collapsible Copilot Bar */}
+            <ChatPanel
+              hasActiveCampaign={Boolean(activeCampaign)}
+              onExecuteAction={handleChatAction}
+            />
 
             {step === 1 && (
               <Step1Brief
