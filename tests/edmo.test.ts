@@ -611,4 +611,33 @@ describe("Connected University Campaign Manager — Domain, Gates & RBAC", () =>
       checkAssetCompliance({ assetType: "REGISTRATION_FORM", content: form }).passed
     ).toBe(true);
   });
+
+  // 13. Double-launch prevention
+  it("13. blocks launching an already LAUNCHED campaign with 409 Conflict", async () => {
+    mockPrisma.campaign.findUnique.mockResolvedValue({
+      id: "camp_1",
+      status: "LAUNCHED",
+      title: "Online MBA Webinar",
+      channels: [
+        {
+          id: "ch_1",
+          channelType: "GOOGLE_SEARCH",
+          isApproved: true,
+          budget: 1400,
+          estimatedRegistrations: 25,
+        },
+      ],
+      assets: [],
+    });
+
+    const res = await launchCampaign(
+      makeRequest(
+        "http://localhost/api/campaigns/camp_1/launch",
+        "POST",
+        "MARKETING"
+      ),
+      { params: Promise.resolve({ id: "camp_1" }) }
+    );
+    expect(res.status).toBe(409);
+  });
 });

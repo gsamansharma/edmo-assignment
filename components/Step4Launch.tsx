@@ -13,6 +13,7 @@ interface Step4LaunchProps {
 
 export function Step4Launch({ campaign, onLaunch, loading }: Step4LaunchProps) {
   const [launchErrors, setLaunchErrors] = useState<string[]>([]);
+  const [confirming, setConfirming] = useState(false);
 
   const approvedChannels = campaign.channels.filter((c) => c.isApproved);
   const landingPage = campaign.assets.find(
@@ -149,20 +150,61 @@ export function Step4Launch({ campaign, onLaunch, loading }: Step4LaunchProps) {
         </div>
       )}
 
-      <div className="mt-6 flex justify-end">
-        <button
-          type="button"
-          disabled={loading}
-          onClick={handleLaunch}
-          className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition ${
-            allApproved
-              ? "bg-emerald-600 hover:bg-emerald-700"
-              : "bg-slate-700 hover:bg-slate-800"
-          } disabled:opacity-50`}
-        >
-          <Rocket className="h-4 w-4" />
-          {loading ? "Launching..." : "Verify & Launch Campaign"}
-        </button>
+      <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+        {confirming ? (
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-[#a435d6]/30 bg-[#f4e9fb]/70 p-4">
+            <div className="text-xs text-[#331842]">
+              <p className="font-bold">Confirm Campaign Launch?</p>
+              <p className="mt-0.5 text-[#5b2b74]">
+                This will lock all assets, publish{" "}
+                <strong>{campaign.title}</strong>, and write an immutable
+                LaunchRecord.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => setConfirming(false)}
+                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => {
+                  setConfirming(false);
+                  void handleLaunch();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50"
+              >
+                <Rocket className="h-3.5 w-3.5" />
+                {loading ? "Launching..." : "Confirm & Launch Live"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => {
+              if (allApproved) {
+                setConfirming(true);
+              } else {
+                void handleLaunch();
+              }
+            }}
+            className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition ${
+              allApproved
+                ? "bg-emerald-600 hover:bg-emerald-700"
+                : "bg-slate-700 hover:bg-slate-800"
+            } disabled:opacity-50`}
+          >
+            <Rocket className="h-4 w-4" />
+            {loading ? "Launching..." : "Verify & Launch Campaign"}
+          </button>
+        )}
       </div>
     </div>
   );
